@@ -578,7 +578,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div><dt>Adição e subtração</dt><dd>10 <small>pts</small></dd></div>
           <div><dt>Multiplicação e divisão</dt><dd>20 <small>pts</small></dd></div>
           <div><dt>Potência e raiz quadrada</dt><dd>50 <small>pts</small></dd></div>
-          <div><dt>Bruno · Enigmas</dt><dd>80 <small>pts</small></dd></div>
+          <div><dt>Bruno · Enigmas</dt><dd>800 <small>pts</small></dd></div>
         </dl>
       </section>
     </div>
@@ -611,7 +611,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <button class="level" type="button" data-level="10"><b>10 <small>pts</small></b><span>Adição e subtração</span></button>
             <button class="level" type="button" data-level="20"><b>20 <small>pts</small></b><span>Multiplicação e divisão</span></button>
             <button class="level" type="button" data-level="50"><b>50 <small>pts</small></b><span>Potência e raiz quadrada</span></button>
-            <button class="level" type="button" data-level="80"><b>80 <small>pts</small></b><span>Bruno · Enigma do Milênio</span></button>
+            <button class="level" type="button" data-level="800"><b>800 <small>pts</small></b><span>Bruno · Enigma do Milênio</span></button>
           </div>
           <p class="round-hint">Se a equipe errar, perde metade desse valor.</p>
         </section>
@@ -673,7 +673,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <tr><th scope="row">Adição ou subtração</th><td>+10</td><td>−5</td></tr>
       <tr><th scope="row">Multiplicação ou divisão</th><td>+20</td><td>−10</td></tr>
       <tr><th scope="row">Potência ou raiz quadrada</th><td>+50</td><td>−25</td></tr>
-      <tr><th scope="row">Bruno · Enigma do Milênio</th><td>+80</td><td>−40</td></tr>
+      <tr><th scope="row">Bruno · Enigma do Milênio</th><td>+800</td><td>−400</td></tr>
     </tbody></table>
     <p>No erro, a resposta certa aparece por 2 segundos e a vez passa à outra equipe. O placar pode ficar negativo.</p>
     <p>A primeira equipe com <strong>100 pontos ou mais</strong> gira a roleta para ganhar <strong>1 a 5 balas</strong> ou outro giro.</p>
@@ -912,14 +912,14 @@ function drawMultiplicationDivision(order, tier, used, count) {
 const generators = {10:drawAdditionSubtraction,20:drawMultiplicationDivision,50:drawPower};
 // Cada enigma tem uma chave estável para continuar a partida depois de recarregar.
 const enigmasBruno = [
-  ["cubo", "Uma formiga anda pelas arestas de um cubo. Partindo de um vértice, de quantas maneiras pode voltar a ele em exatamente seis passos?", 183, [90, 180, 243], "Cada eixo deve aparecer um número par de vezes. As distribuições 6, 4+2 e 2+2+2 dão 3 + 90 + 90 = 183 caminhos"],
-  ["colar", "Um colar tem oito contas, quatro pretas e quatro brancas. Rotações contam como iguais, mas reflexões podem ser diferentes. Quantos colares existem?", 10, [8, 9, 12], "Das oito rotações, a identidade fixa 70 padrões, meia-volta fixa 6 e os dois quartos de volta fixam 2 cada. A média é 80 ÷ 8 = 10"],
-  ["resto", "Quantos inteiros x, de 0 a 839, deixam o mesmo resto que x² na divisão por 840?", 16, [8, 24, 32], "840 = 8 × 3 × 5 × 7. Para cada um desses quatro fatores, x precisa ser 0 ou 1 módulo o fator. O teorema chinês dos restos dá 2⁴ = 16 combinações"],
-  ["rotas", "Há quatro ilhas azuis e quatro verdes. Toda azul tem ponte para toda verde, e só existem essas pontes. Quantos circuitos visitam cada ilha uma vez e voltam ao início? Início e sentido não distinguem circuitos.", 72, [36, 96, 144], "Fixe a primeira ilha azul. As demais azuis têm 3! ordens e as verdes, 4!. Divida por dois pelos sentidos opostos. São 72 circuitos"],
-  ["potencia", "Qual é o número formado pelos três últimos algarismos de 2¹⁰⁰⁰?", 376, [256, 576, 624], "O resultado é 0 módulo 8. Como 2¹⁰⁰ é 1 módulo 125 pelo teorema de Euler, ele é 1 módulo 125. Entre 000 e 999, só 376 satisfaz os dois restos"],
-  ["fracao", "Para quantos pares de inteiros positivos x ≤ y vale 1/x + 1/y = 1/60?", 23, [22, 24, 45], "A equação vira (x − 60)(y − 60) = 3600. Há 45 divisores de 3600. Agrupando os complementares e contando o quadrado central, obtemos 23 pares"],
-  ["escada", "Uma trilha começa no nível zero, sobe ou desce um nível por passo e volta ao zero no passo 16. Antes disso, fica sempre acima de zero. Quantas trilhas são possíveis?", 429, [343, 858, 1430], "Retire a primeira subida e a última descida. Sobram sete pares de passos que nunca passam abaixo do início. O sétimo número de Catalan é 3432 ÷ 8 = 429"],
-  ["torneio", "Os números de 1 a 12 são embaralhados numa fila. De quantas formas é possível deixá-los em ordem crescente apagando apenas o 1 ou apenas o 2, com pelo menos uma dessas escolhas funcionando?", 22, [21, 23, 24], "Há 12 posições para inserir o 1 e 12 para inserir o 2 numa fila ordenada. Duas filas aparecem nas duas contagens, as que começam por 1,2 ou 2,1. Logo, 12 + 12 − 2 = 22"]
+  ["tesserato", "Num cubo de quatro dimensões, cada passo troca exatamente um dos quatro bits do vértice. Quantos percursos de dez passos começam em 0000 e só voltam a 0000 no último passo?", 57600, [56976, 58176, 60480], "Conte por distância à origem: de distância d há d escolhas para diminuir e 4 − d para aumentar. Descarte cada retorno antecipado. Os primeiros retornos em 2, 4, 6, 8 e 10 passos contam 4, 24, 288, 4032 e 57600"],
+  ["matrizes-f2", "Uma máquina transforma três bits por uma matriz A de 3 × 3, com contas módulo 2. Quantas matrizes diferentes da identidade desfazem a própria transformação quando aplicadas duas vezes?", 21, [14, 28, 42], "Escreva A = I + N. Então N² = 0, logo a imagem de N cabe no núcleo. Como N é não nula, tem posto 1. Escolha um dos 7 vetores não nulos para gerar a imagem e uma das 3 formas lineares não nulas que o anulam. Cada par dá uma matriz"],
+  ["pulseira-doze", "Uma pulseira tem doze contas: quatro rubis, quatro safiras e quatro esmeraldas. Girar ou virar a pulseira mantém o desenho. Quantos desenhos diferentes existem?", 1493, [1444, 1488, 1538], "Use a média dos desenhos fixos pelas 24 simetrias. A identidade fixa 34650. A meia-volta fixa 90 e cada quarto de volta, 6. As outras rotações fixam zero. Cada uma das 12 reflexões fixa 90. A média é 1493"],
+  ["arvore-nove", "Nove ilhas numeradas podem ser ligadas duas a duas. Queremos oito pontes que conectem todas as ilhas. As pontes 1–2, 2–3 e 4–5 são obrigatórias. A ponte 3–4 é proibida. Quantas redes atendem às regras?", 35721, [34992, 36450, 37908], "Uma floresta com c componentes de tamanhos s₁,…,s꜀ admite 9^(c−2) × s₁ × … × s꜀ árvores completas pela fórmula de Cayley ponderada. As pontes obrigatórias dão 6 × 9⁴ redes. Subtraia as que também usam 3–4: são 5 × 9³. Restam 35721"],
+  ["ordem-modular", "Seja M = 256 × 81 × 125. Quantos inteiros de 1 a M deixam resto 1 por 12 e têm ordem multiplicativa exatamente 4 módulo M? A ordem é o menor k positivo com xᵏ ≡ 1.", 12, [8, 16, 24], "Separe os três módulos pelo teorema chinês dos restos. Para x⁴ = 1, a condição x ≡ 1 módulo 12 deixa 4 escolhas módulo 256, 1 módulo 81 e 4 módulo 125. Das 16 combinações, 2 × 1 × 2 já satisfazem x² = 1. Restam 12 de ordem exata 4"],
+  ["permutacao-doze", "Uma permutação de 12 símbolos não fixa nenhum deles. Aplicada duas vezes, fixa exatamente quatro. Dividindo a quantidade dessas permutações por 997, qual é o resto?", 341, [314, 347, 413], "Os quatro símbolos fixos após duas aplicações formam dois pares: há 495 × 3 escolhas. Nos outros oito, os comprimentos dos ciclos só podem ser 8, 3+5 ou 4+4. Isso dá 5040 + 2688 + 1260 arranjos. O total é 13347180 e o resto é 341"],
+  ["pico-seis", "Uma trilha de 26 passos sobe ou desce uma unidade a cada passo. Parte de zero, só volta a zero no fim e seu ponto mais alto é exatamente 6. Quantas trilhas são possíveis?", 59224, [57344, 60280, 63488], "Retire o primeiro e o último passo e baixe o percurso em uma unidade. Conte os caminhos de 24 passos de 0 a 0 entre 0 e 5, e subtraia os que ficam entre 0 e 4. Somando a cada passo os caminhos dos níveis vizinhos, obtêm-se 147798 − 88574 = 59224"],
+  ["diagrama", "Monte uma escada com 60 quadrados em linhas alinhadas à esquerda e de comprimentos não crescentes. Ela coincide com sua transposta e tem quatro quadrados na diagonal principal. Quantas escadas existem?", 136, [128, 144, 164], "Cada quadrado diagonal forma um gancho com sua linha à direita e sua coluna abaixo. Os quatro ganchos têm comprimentos ímpares distintos e somam 60. Em ordem crescente, subtraia 1, 3, 5 e 7 e divida por 2. Restam quatro inteiros não negativos em ordem, com soma 22. O coeficiente de x²² em 1/[(1−x)(1−x²)(1−x³)(1−x⁴)] é 136"]
 ];
 
 function enigmaBruno(history, previousSlot) {
@@ -929,12 +929,12 @@ function enigmaBruno(history, previousSlot) {
   const slots = [0,1,2,3].filter(slot => slot !== previousSlot);
   const options = shuffled(distractors);
   options.splice(slots[randomInt(0, slots.length - 1)], 0, answer);
-  return {points:80, key:"bruno:" + id, operation:"Bruno · Enigma do Milênio", prompt,
+  return {points:800, key:"bruno:" + id, operation:"Bruno · Enigma do Milênio", prompt,
     expression:"Resposta", answer, options, explanation};
 }
 
 function nextMathQuestion(points, score, history, previousSlot) {
-  if (points === 80) return enigmaBruno(history, previousSlot);
+  if (points === 800) return enigmaBruno(history, previousSlot);
   const used = new Set(history);
   const ops = operationsByValue[points];
   const counts = ops.map(op => history.filter(key => key.startsWith(op+":")).length);
@@ -1026,7 +1026,7 @@ function readGame() {
     if (saved.prize !== null && (!Number.isInteger(saved.prize) || !PRIZES[saved.prize])) return freshGame();
     if (saved.phase === "question") {
       const q = saved.question;
-      if (!q || ![10,20,50,80].includes(q.points) || typeof q.expression !== "string" ||
+      if (!q || ![10,20,50,80,800].includes(q.points) || typeof q.expression !== "string" ||
           typeof q.operation !== "string" || !Array.isArray(q.options) || q.options.length !== 4 ||
           !q.options.every(Number.isSafeInteger) || !q.options.includes(q.answer) ||
           (saved.picked !== null && !q.options.includes(saved.picked))) return freshGame();
