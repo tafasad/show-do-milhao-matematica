@@ -315,6 +315,14 @@ footer { background:#05141de8; }
 .answer .ordinal {width:clamp(32px,3vw,55px);height:auto;aspect-ratio:1;border-radius:50%;border:1px solid #a58951;color:var(--gold);font:700 clamp(21px,2.2vw,32px)/1 var(--display);}
 .answer b {font:700 clamp(31px,3.3vw,60px)/1 var(--display);}
 .answer .mark {font-size:clamp(11px,1vw,16px);}
+.eight-options .answer {min-height:clamp(48px,6.8vh,78px);}
+@media (max-width:680px) {
+  .answers.eight-options {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .answers.eight-options .answer {--cut:11px;display:grid;grid-template-columns:auto 1fr;gap:1px 6px;padding:7px 14px;}
+  .answers.eight-options .ordinal {width:22px;font-size:16px;}
+  .answers.eight-options .answer b {font-size:clamp(20px,5.5vw,28px);}
+  .answers.eight-options .mark {grid-column:2;margin:0;}
+}
 .answer:focus-visible,.level:focus-visible {background:white;outline:none;}.answer:focus-visible::before,.level:focus-visible::before{inset:4px 6px;background:#17544d;}
 .answer.selected {background:#fff3bd;color:#28200d;}.answer.selected::before{background:linear-gradient(#ffe7a8,#ebaf40);}
 .answer.selected .ordinal {color:#382910;border-color:#8a671d;}
@@ -578,7 +586,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div><dt>Adição e subtração</dt><dd>10 <small>pts</small></dd></div>
           <div><dt>Multiplicação e divisão</dt><dd>20 <small>pts</small></dd></div>
           <div><dt>Potência e raiz quadrada</dt><dd>50 <small>pts</small></dd></div>
-          <div><dt>Bruno · Enigmas</dt><dd>800 <small>pts</small></dd></div>
+          <div><dt>Bruno · Enigmas</dt><dd>1.000 <small>pts</small></dd></div>
         </dl>
       </section>
     </div>
@@ -611,7 +619,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <button class="level" type="button" data-level="10"><b>10 <small>pts</small></b><span>Adição e subtração</span></button>
             <button class="level" type="button" data-level="20"><b>20 <small>pts</small></b><span>Multiplicação e divisão</span></button>
             <button class="level" type="button" data-level="50"><b>50 <small>pts</small></b><span>Potência e raiz quadrada</span></button>
-            <button class="level" type="button" data-level="800"><b>800 <small>pts</small></b><span>Bruno · Enigma do Milênio</span></button>
+            <button class="level" type="button" data-level="1000"><b>1.000 <small>pts</small></b><span>Bruno · Enigma do Milênio</span></button>
           </div>
           <p class="round-hint">Se a equipe errar, perde metade desse valor.</p>
         </section>
@@ -668,12 +676,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   <dialog id="rules" aria-labelledby="rules-heading">
     <div class="dialog-heading"><h2 id="rules-heading">Como jogar</h2><button class="close" type="button" data-close aria-label="Fechar regras">×</button></div>
-    <p>Na sua vez, escolha o valor da pergunta e marque A, B, C ou D. Use <strong>Voltar</strong> para mudar a resposta ou <strong>Sim, final!</strong> para confirmar.</p>
+    <p>Na sua vez, escolha o valor da pergunta e marque uma alternativa. No Bruno, as opções vão de A a H. Nos demais níveis, vão de A a D. Use <strong>Voltar</strong> para mudar a resposta ou <strong>Sim, final!</strong> para confirmar.</p>
     <table><caption>Quanto vale cada jogada</caption><thead><tr><th scope="col">Operação</th><th scope="col">Acerto</th><th scope="col">Erro</th></tr></thead><tbody>
       <tr><th scope="row">Adição ou subtração</th><td>+10</td><td>−5</td></tr>
       <tr><th scope="row">Multiplicação ou divisão</th><td>+20</td><td>−10</td></tr>
       <tr><th scope="row">Potência ou raiz quadrada</th><td>+50</td><td>−25</td></tr>
-      <tr><th scope="row">Bruno · Enigma do Milênio</th><td>+800</td><td>−400</td></tr>
+      <tr><th scope="row">Bruno · Enigma do Milênio</th><td>+1.000</td><td>−500</td></tr>
     </tbody></table>
     <p>No erro, a resposta certa aparece por 2 segundos e a vez passa à outra equipe. O placar pode ficar negativo.</p>
     <p>A primeira equipe com <strong>100 pontos ou mais</strong> gira a roleta para ganhar <strong>1 a 5 balas</strong> ou outro giro.</p>
@@ -912,29 +920,29 @@ function drawMultiplicationDivision(order, tier, used, count) {
 const generators = {10:drawAdditionSubtraction,20:drawMultiplicationDivision,50:drawPower};
 // Cada enigma tem uma chave estável para continuar a partida depois de recarregar.
 const enigmasBruno = [
-  ["tesserato", "Num cubo de quatro dimensões, cada passo troca exatamente um dos quatro bits do vértice. Quantos percursos de dez passos começam em 0000 e só voltam a 0000 no último passo?", 57600, [56976, 58176, 60480], "Conte por distância à origem: de distância d há d escolhas para diminuir e 4 − d para aumentar. Descarte cada retorno antecipado. Os primeiros retornos em 2, 4, 6, 8 e 10 passos contam 4, 24, 288, 4032 e 57600"],
-  ["matrizes-f2", "Uma máquina transforma três bits por uma matriz A de 3 × 3, com contas módulo 2. Quantas matrizes diferentes da identidade desfazem a própria transformação quando aplicadas duas vezes?", 21, [14, 28, 42], "Escreva A = I + N. Então N² = 0, logo a imagem de N cabe no núcleo. Como N é não nula, tem posto 1. Escolha um dos 7 vetores não nulos para gerar a imagem e uma das 3 formas lineares não nulas que o anulam. Cada par dá uma matriz"],
-  ["pulseira-doze", "Uma pulseira tem doze contas: quatro rubis, quatro safiras e quatro esmeraldas. Girar ou virar a pulseira mantém o desenho. Quantos desenhos diferentes existem?", 1493, [1444, 1488, 1538], "Use a média dos desenhos fixos pelas 24 simetrias. A identidade fixa 34650. A meia-volta fixa 90 e cada quarto de volta, 6. As outras rotações fixam zero. Cada uma das 12 reflexões fixa 90. A média é 1493"],
-  ["arvore-nove", "Nove ilhas numeradas podem ser ligadas duas a duas. Queremos oito pontes que conectem todas as ilhas. As pontes 1–2, 2–3 e 4–5 são obrigatórias. A ponte 3–4 é proibida. Quantas redes atendem às regras?", 35721, [34992, 36450, 37908], "Uma floresta com c componentes de tamanhos s₁,…,s꜀ admite 9^(c−2) × s₁ × … × s꜀ árvores completas pela fórmula de Cayley ponderada. As pontes obrigatórias dão 6 × 9⁴ redes. Subtraia as que também usam 3–4: são 5 × 9³. Restam 35721"],
-  ["ordem-modular", "Seja M = 256 × 81 × 125. Quantos inteiros de 1 a M deixam resto 1 por 12 e têm ordem multiplicativa exatamente 4 módulo M? A ordem é o menor k positivo com xᵏ ≡ 1.", 12, [8, 16, 24], "Separe os três módulos pelo teorema chinês dos restos. Para x⁴ = 1, a condição x ≡ 1 módulo 12 deixa 4 escolhas módulo 256, 1 módulo 81 e 4 módulo 125. Das 16 combinações, 2 × 1 × 2 já satisfazem x² = 1. Restam 12 de ordem exata 4"],
-  ["permutacao-doze", "Uma permutação de 12 símbolos não fixa nenhum deles. Aplicada duas vezes, fixa exatamente quatro. Dividindo a quantidade dessas permutações por 997, qual é o resto?", 341, [314, 347, 413], "Os quatro símbolos fixos após duas aplicações formam dois pares: há 495 × 3 escolhas. Nos outros oito, os comprimentos dos ciclos só podem ser 8, 3+5 ou 4+4. Isso dá 5040 + 2688 + 1260 arranjos. O total é 13347180 e o resto é 341"],
-  ["pico-seis", "Uma trilha de 26 passos sobe ou desce uma unidade a cada passo. Parte de zero, só volta a zero no fim e seu ponto mais alto é exatamente 6. Quantas trilhas são possíveis?", 59224, [57344, 60280, 63488], "Retire o primeiro e o último passo e baixe o percurso em uma unidade. Conte os caminhos de 24 passos de 0 a 0 entre 0 e 5, e subtraia os que ficam entre 0 e 4. Somando a cada passo os caminhos dos níveis vizinhos, obtêm-se 147798 − 88574 = 59224"],
-  ["diagrama", "Monte uma escada com 60 quadrados em linhas alinhadas à esquerda e de comprimentos não crescentes. Ela coincide com sua transposta e tem quatro quadrados na diagonal principal. Quantas escadas existem?", 136, [128, 144, 164], "Cada quadrado diagonal forma um gancho com sua linha à direita e sua coluna abaixo. Os quatro ganchos têm comprimentos ímpares distintos e somam 60. Em ordem crescente, subtraia 1, 3, 5 e 7 e divida por 2. Restam quatro inteiros não negativos em ordem, com soma 22. O coeficiente de x²² em 1/[(1−x)(1−x²)(1−x³)(1−x⁴)] é 136"]
+  ["tesserato", "Num cubo de quatro dimensões, cada passo troca exatamente um dos quatro bits do vértice. Quantos percursos de dez passos começam em 0000 e só voltam a 0000 no último passo?", 57600, [55296, 56448, 56976, 58176, 58752, 59904, 60480], "Conte por distância à origem: de distância d há d escolhas para diminuir e 4 − d para aumentar. Descarte cada retorno antecipado. Os primeiros retornos em 2, 4, 6, 8 e 10 passos contam 4, 24, 288, 4032 e 57600"],
+  ["matrizes-f2", "Uma máquina transforma três bits por uma matriz A de 3 × 3, com contas módulo 2. Quantas matrizes diferentes da identidade desfazem a própria transformação quando aplicadas duas vezes?", 21, [7, 14, 24, 28, 35, 42, 49], "Escreva A = I + N. Então N² = 0, logo a imagem de N cabe no núcleo. Como N é não nula, tem posto 1. Escolha um dos 7 vetores não nulos para gerar a imagem e uma das 3 formas lineares não nulas que o anulam. Cada par dá uma matriz"],
+  ["pulseira-doze", "Uma pulseira tem doze contas: quatro rubis, quatro safiras e quatro esmeraldas. Girar ou virar a pulseira mantém o desenho. Quantos desenhos diferentes existem?", 1493, [1444, 1470, 1488, 1491, 1500, 1515, 1538], "Use a média dos desenhos fixos pelas 24 simetrias. A identidade fixa 34650. A meia-volta fixa 90 e cada quarto de volta, 6. As outras rotações fixam zero. Cada uma das 12 reflexões fixa 90. A média é 1493"],
+  ["arvore-nove", "Nove ilhas numeradas podem ser ligadas duas a duas. Queremos oito pontes que conectem todas as ilhas. As pontes 1–2, 2–3 e 4–5 são obrigatórias. A ponte 3–4 é proibida. Quantas redes atendem às regras?", 35721, [34263, 34992, 35316, 36045, 36450, 37179, 37908], "Uma floresta com c componentes de tamanhos s₁,…,s꜀ admite 9^(c−2) × s₁ × … × s꜀ árvores completas pela fórmula de Cayley ponderada. As pontes obrigatórias dão 6 × 9⁴ redes. Subtraia as que também usam 3–4: são 5 × 9³. Restam 35721"],
+  ["ordem-modular", "Seja M = 256 × 81 × 125. Quantos inteiros de 1 a M deixam resto 1 por 12 e têm ordem multiplicativa exatamente 4 módulo M? A ordem é o menor k positivo com xᵏ ≡ 1.", 12, [4, 6, 8, 10, 16, 20, 24], "Separe os três módulos pelo teorema chinês dos restos. Para x⁴ = 1, a condição x ≡ 1 módulo 12 deixa 4 escolhas módulo 256, 1 módulo 81 e 4 módulo 125. Das 16 combinações, 2 × 1 × 2 já satisfazem x² = 1. Restam 12 de ordem exata 4"],
+  ["permutacao-doze", "Uma permutação de 12 símbolos não fixa nenhum deles. Aplicada duas vezes, fixa exatamente quatro. Dividindo a quantidade dessas permutações por 997, qual é o resto?", 341, [314, 329, 337, 347, 359, 374, 413], "Os quatro símbolos fixos após duas aplicações formam dois pares: há 495 × 3 escolhas. Nos outros oito, os comprimentos dos ciclos só podem ser 8, 3+5 ou 4+4. Isso dá 5040 + 2688 + 1260 arranjos. O total é 13347180 e o resto é 341"],
+  ["pico-seis", "Uma trilha de 26 passos sobe ou desce uma unidade a cada passo. Parte de zero, só volta a zero no fim e seu ponto mais alto é exatamente 6. Quantas trilhas são possíveis?", 59224, [57344, 58128, 58864, 59616, 60280, 61632, 63488], "Retire o primeiro e o último passo e baixe o percurso em uma unidade. Conte os caminhos de 24 passos de 0 a 0 entre 0 e 5, e subtraia os que ficam entre 0 e 4. Somando a cada passo os caminhos dos níveis vizinhos, obtêm-se 147798 − 88574 = 59224"],
+  ["diagrama", "Monte uma escada com 60 quadrados em linhas alinhadas à esquerda e de comprimentos não crescentes. Ela coincide com sua transposta e tem quatro quadrados na diagonal principal. Quantas escadas existem?", 136, [120, 124, 128, 132, 144, 152, 164], "Cada quadrado diagonal forma um gancho com sua linha à direita e sua coluna abaixo. Os quatro ganchos têm comprimentos ímpares distintos e somam 60. Em ordem crescente, subtraia 1, 3, 5 e 7 e divida por 2. Restam quatro inteiros não negativos em ordem, com soma 22. O coeficiente de x²² em 1/[(1−x)(1−x²)(1−x³)(1−x⁴)] é 136"]
 ];
 
 function enigmaBruno(history, previousSlot) {
   const available = enigmasBruno.filter(([id]) => !history.includes("bruno:" + id));
   if (!available.length) return null;
   const [id, prompt, answer, distractors, explanation] = available[randomInt(0, available.length - 1)];
-  const slots = [0,1,2,3].filter(slot => slot !== previousSlot);
+  const slots = Array.from({length:distractors.length + 1}, (_, i) => i).filter(i => i !== previousSlot);
   const options = shuffled(distractors);
   options.splice(slots[randomInt(0, slots.length - 1)], 0, answer);
-  return {points:800, key:"bruno:" + id, operation:"Bruno · Enigma do Milênio", prompt,
+  return {points:1000, key:"bruno:" + id, operation:"Bruno · Enigma do Milênio", prompt,
     expression:"Resposta", answer, options, explanation};
 }
 
 function nextMathQuestion(points, score, history, previousSlot) {
-  if (points === 800) return enigmaBruno(history, previousSlot);
+  if (points === 1000) return enigmaBruno(history, previousSlot);
   const used = new Set(history);
   const ops = operationsByValue[points];
   const counts = ops.map(op => history.filter(key => key.startsWith(op+":")).length);
@@ -1026,8 +1034,8 @@ function readGame() {
     if (saved.prize !== null && (!Number.isInteger(saved.prize) || !PRIZES[saved.prize])) return freshGame();
     if (saved.phase === "question") {
       const q = saved.question;
-      if (!q || ![10,20,50,80,800].includes(q.points) || typeof q.expression !== "string" ||
-          typeof q.operation !== "string" || !Array.isArray(q.options) || q.options.length !== 4 ||
+      if (!q || ![10,20,50,80,800,1000].includes(q.points) || typeof q.expression !== "string" ||
+          typeof q.operation !== "string" || !Array.isArray(q.options) || q.options.length !== (q.points === 1000 ? 8 : 4) || new Set(q.options).size !== q.options.length ||
           !q.options.every(Number.isSafeInteger) || !q.options.includes(q.answer) ||
           (saved.picked !== null && !q.options.includes(saved.picked))) return freshGame();
     }
@@ -1124,7 +1132,7 @@ function makeAnswer(value, index) {
   button.dataset.value = value;
   const ordinal = document.createElement("span");
   ordinal.className = "ordinal";
-  const letter = "ABCD"[index];
+  const letter = "ABCDEFGH"[index];
   ordinal.textContent = letter;
   const number = document.createElement("b");
   number.textContent = value;
@@ -1158,6 +1166,7 @@ function renderQuestion() {
   text("expression", q.prompt || q.expression + " = ?");
   byId("expression").classList.toggle("story", Boolean(q.prompt));
   text("stake", q.points);
+  document.querySelector(".answers").classList.toggle("eight-options", q.options.length === 8);
   document.querySelector(".answers").replaceChildren(...q.options.map(makeAnswer));
   byId("question").dataset.answer = game.answerState;
   byId("decision").hidden = game.answerState !== "confirm";
