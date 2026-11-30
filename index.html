@@ -709,6 +709,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </button>
     <nav id="game-options" aria-label="Opções da partida" hidden>
       <button type="button" data-open="rules">Como jogar</button>
+      <button type="button" id="test-wheel">Ganhar e testar a roleta</button>
       <button type="button" id="sound" aria-label="Som do jogo" aria-pressed="true">Som ligado</button>
       <button type="button" id="fullscreen" hidden>Tela cheia</button>
       <button type="button" data-open="credits">Créditos das imagens</button>
@@ -1273,6 +1274,7 @@ function render(moveFocus = false) {
   byId("setup").hidden = !registering;
   byId("arena").hidden = opening || registering;
   byId("reset").hidden = opening || registering;
+  byId("test-wheel").hidden = game.phase === "wheel";
   if (opening) {
     if (moveFocus) focusVisibleControl(byId("play"));
     return;
@@ -1516,6 +1518,19 @@ function setMenu(open, restoreFocus = false) {
   if (restoreFocus) menuToggle.focus({preventScroll:true});
 }
 menuToggle.onclick = () => setMenu(options.hidden);
+byId("test-wheel").onclick = () => {
+  if (game.phase === "wheel") return;
+  setMenu(false);
+  game.names = game.names.map((name, i) => name.trim() || "Equipe " + (i+1));
+  game.scores[game.team] = Math.max(WINNING_SCORE, game.scores[game.team]);
+  game.deadline = game.revealAt = game.passAt = null;
+  game.question = game.picked = game.prize = null;
+  game.answerState = "open";
+  game.timedOut = false;
+  game.phase = "wheel";
+  commit();
+  celebrate();
+};
 document.addEventListener("click", event => {
   if (!options.hidden && !event.target.closest(".game-tools")) setMenu(false);
 });
