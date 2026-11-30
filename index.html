@@ -451,6 +451,42 @@ body[data-scene="opening"] #game-options {top:calc(100% + 8px);bottom:auto;}
   #opening {background:var(--studio-backdrop) center / cover;}
   .opening-art {width:230dvh;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,black 9% 91%,transparent);}
 }
+/* Mesa de premiação */
+.level .level-time {display:block;margin-bottom:3px;color:#bde7d6;font:600 13px/1.2 "Segoe UI",sans-serif;}
+#arena.prize-stage {display:grid;grid-template-columns:minmax(0,1fr);align-content:center;}
+.prize-stage .scoreboard {display:none;}
+#finale {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,112px);max-width:1100px;margin:auto;text-align:left;}
+#finale .wheel-wrap {
+  --wheel-size:clamp(260px,min(42vw,62svh),540px);
+  width:var(--wheel-size);height:var(--wheel-size);margin:12px auto;padding:12px;border-radius:50%;
+  background:repeating-conic-gradient(from -1deg,#ffe9ac 0 1.7deg,transparent 1.7deg 10deg),linear-gradient(145deg,#e0b75d,#74501e 42%,#e8cb7e);
+  border:2px solid #f3d594;box-shadow:0 6px 0 #634925,0 18px 30px #00141bd9;
+}
+#finale .wheel {border:3px solid #49341e;outline:1px solid #ffe3a1;
+  background:repeating-conic-gradient(#f5dc9f 0deg .65deg,transparent .65deg 60deg),
+    conic-gradient(#12614f 0 60deg,#a12e39 60deg 120deg,#225a79 120deg 180deg,#11634d 180deg 240deg,#97313e 240deg 300deg,#dba746 300deg);
+}
+#finale .wheel-wrap::before {top:-9px;border-width:30px 13px 0;border-top-color:#fff4cb;filter:drop-shadow(0 2px 2px #21312e);}
+#finale .wheel-label {justify-content:center;padding:0 0 0 13%;}
+#finale .wheel-label b {display:grid;justify-items:center;font:700 clamp(28px,4.3vw,69px)/.9 var(--display);color:#fff6d8;text-shadow:0 2px #182c30;}
+#finale .wheel-label small {font:600 clamp(11px,1.2vw,17px)/1.1 "Segoe UI",sans-serif;margin-top:3px;}
+#finale .wheel-label:last-child b {color:#342712;text-shadow:none;}
+#finale .wheel-label b {transform:rotate(calc(0deg - var(--angle) - var(--rest-angle,0deg)));}
+#finale .wheel-hub {display:grid;place-items:center;inset:39%;border:5px double #936821;background:linear-gradient(135deg,#ffedae,#dea848 65%,#ffe7a4);color:#60441b;box-shadow:0 3px 4px #08222d7a;font:700 clamp(30px,4vw,66px)/1 var(--display);}
+.prize-desk {min-width:0;}
+.final-score {font-weight:600;color:#f2cf85;border-bottom:1px solid #7b927d;padding-bottom:12px;margin-bottom:16px;}
+#winner {font:700 clamp(40px,5.5vw,88px)/.99 var(--display);overflow-wrap:anywhere;color:#fff5d4;}
+#finale .wheel-message {margin:16px 0 23px;font-size:clamp(17px,1.5vw,24px);}
+.final-actions {display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:18px;}
+.final-actions button {background:transparent;border:0;border-bottom:1px solid #a0c2b6;color:#f5f0dc;padding:8px 0;min-height:44px;}
+.final-actions button:hover {color:#ffda82;}
+@media(max-width:700px){
+  #finale {grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;width:100%;}
+  #finale .wheel-wrap {--wheel-size:clamp(210px,min(74vw,42svh),365px);padding:9px;}
+  .final-score {margin:0 auto 10px;padding-bottom:8px;width:fit-content;}
+  #finale .wheel-message {margin:9px 0 14px;}
+  .final-actions {justify-content:center;margin-top:6px;}
+}
 
 /* Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
@@ -616,10 +652,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div class="round-meta"><span id="choice-number"></span><span id="choice-team"></span></div>
           <h2 class="round-title" tabindex="-1">Escolha o valor da pergunta</h2>
           <div class="levels">
-            <button class="level" type="button" data-level="10"><b>10 <small>pts</small></b><span>Adição e subtração</span></button>
-            <button class="level" type="button" data-level="20"><b>20 <small>pts</small></b><span>Multiplicação e divisão</span></button>
-            <button class="level" type="button" data-level="50"><b>50 <small>pts</small></b><span>Potência e raiz quadrada</span></button>
-            <button class="level" type="button" data-level="1000"><b>1.000 <small>pts</small></b><span>Bruno · Enigma do Milênio</span></button>
+            <button class="level" type="button" data-level="10"><b>10 <small>pts</small></b><span><small class="level-time">Fácil · 10 s</small>Adição e subtração</span></button>
+            <button class="level" type="button" data-level="20"><b>20 <small>pts</small></b><span><small class="level-time">Média · 15 s</small>Multiplicação e divisão</span></button>
+            <button class="level" type="button" data-level="50"><b>50 <small>pts</small></b><span><small class="level-time">Difícil · 20 s</small>Potência e raiz quadrada</span></button>
+            <button class="level" type="button" data-level="1000"><b>1.000 <small>pts</small></b><span><small class="level-time">Bruno · 1 min</small>Enigma do Milênio</span></button>
           </div>
           <p class="round-hint">Se a equipe errar, perde metade desse valor.</p>
         </section>
@@ -647,14 +683,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </section>
 
         <section id="finale" class="round" hidden>
-          <div class="round-meta"><span>Roleta de balas</span><span id="final-score"></span></div>
-          <h2 class="round-title" id="winner" tabindex="-1"></h2>
           <div class="wheel-wrap">
             <div class="wheel" id="wheel" aria-hidden="true"></div>
-            <span class="wheel-hub" aria-hidden="true"></span>
+            <span class="wheel-hub" aria-hidden="true">$</span>
           </div>
-          <p class="wheel-message" id="result" role="status"></p>
-          <button type="button" class="gold-button" id="spin">Girar a roleta de balas</button>
+          <div class="prize-desk">
+            <p class="final-score" id="final-score"></p>
+            <h2 id="winner" tabindex="-1"></h2>
+            <p class="wheel-message" id="result" role="status"></p>
+            <button type="button" class="gold-button" id="spin">Girar pela recompensa</button>
+            <div class="final-actions">
+              <button type="button" id="rematch">Jogar novamente</button>
+              <button type="button" id="leave">Ir embora</button>
+            </div>
+          </div>
         </section>
       </div>
     </div>
@@ -685,15 +727,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </tbody></table>
     <p>No erro, a resposta certa aparece por 2 segundos e a vez passa à outra equipe. O placar pode ficar negativo.</p>
     <p>A primeira equipe com <strong>100 pontos ou mais</strong> gira a roleta para ganhar <strong>1 a 5 balas</strong> ou outro giro.</p>
-    <fieldset class="timer-settings">
-      <legend>Tempo por pergunta</legend>
-      <div><label><input type="checkbox" id="timer-enabled"> Usar cronômetro</label>
-      <select id="timer-seconds" aria-label="Duração do cronômetro">
-        <option value="15">15 segundos</option><option value="30" selected>30 segundos</option>
-        <option value="45">45 segundos</option><option value="60">60 segundos</option>
-      </select></div>
-      <p>Vale a partir da próxima pergunta. Se o tempo acabar antes da confirmação, conta como erro.</p>
-    </fieldset>
+    <p>O relógio começa quando a pergunta aparece. Confirme em até 10 segundos no fácil, 15 no médio, 20 no difícil e 1 minuto no Bruno. Se o tempo acabar, a equipe perde metade do valor.</p>
     <button class="gold-button" data-close type="button">Entendi</button>
   </dialog>
 
@@ -1006,6 +1040,7 @@ const trilha = (() => {
 
 "use strict";
 
+const SECONDS_BY_LEVEL = {10:10, 20:15, 50:20, 1000:60};
 const WINNING_SCORE = 100;
 const STORAGE_KEY = "show-do-milhao.turma.v1";
 const PHASES = ["opening", "first", "second", "choice", "question", "wheel"];
@@ -1018,7 +1053,7 @@ function freshGame(settings = {}) {
     phase: "opening", entered: false, names: ["", ""], scores: [0, 0], team: 0, round: 1,
     question: null, picked: null, usedQuestions: [], lastSlot: -1, exhausted: [], prize: null,
     answerState: "open", deadline: null, revealAt: null, passAt: null, timedOut: false,
-    settings: { muted: false, useTimer: false, seconds: 30, ...settings }
+    settings: { muted: Boolean(settings.muted) }
   };
 }
 
@@ -1046,8 +1081,7 @@ function readGame() {
     saved.exhausted ??= [];
     saved.lastSlot ??= saved.question ? saved.question.options.indexOf(saved.question.answer) : -1;
     if (saved.question?.math && !validQuestion(saved.question)) return freshGame();
-    saved.settings = { muted:false, useTimer:false, seconds:30, ...saved.settings };
-    if (![15,30,45,60].includes(saved.settings.seconds)) saved.settings.seconds = 30;
+    saved.settings = {muted:Boolean(saved.settings?.muted)};
     saved.answerState ??= saved.picked === null ? "open" : "revealed";
     saved.deadline ??= null;
     saved.revealAt ??= null;
@@ -1209,18 +1243,20 @@ function renderWheel() {
   const finished = game.prize !== null && game.prize !== 5;
   byId("finale").classList.toggle("finished", finished);
   text("winner", teamName() + " venceu!");
-  text("final-score", game.scores[game.team] + " pontos");
+  text("final-score", "Placar final · " + game.scores[game.team].toLocaleString("pt-BR") + " a " + game.scores[1-game.team].toLocaleString("pt-BR"));
   byId("wheel").style.transform = "rotate(" + stopAngle(game.prize) + "deg)";
+  byId("wheel").style.setProperty("--rest-angle", stopAngle(game.prize) + "deg");
+  byId("spin").hidden = finished;
   byId("spin").disabled = false;
   if (finished) {
-    text("result", "Prêmio da equipe: " + PRIZES[game.prize] + "!");
-    text("spin", "Jogar outra partida");
+    text("result", "A equipe ganhou " + PRIZES[game.prize] + "!");
+    
   } else if (game.prize === 5) {
     text("result", "Gire de novo! A equipe tem mais uma chance.");
     text("spin", "Girar novamente");
   } else {
-    text("result", "Gire para descobrir quantas balas a equipe ganhou.");
-    text("spin", "Girar a roleta de balas");
+    text("result", "A roleta vale de 1 a 5 balas. Vai girar?");
+    text("spin", "Girar pela recompensa");
   }
 }
 
@@ -1229,12 +1265,10 @@ function render(moveFocus = false) {
   trilha.mute(game.settings.muted);
   text("sound",game.settings.muted ? "Som desligado" : "Som ligado");
   byId("sound").setAttribute("aria-pressed", String(!game.settings.muted));
-  byId("timer-enabled").checked = game.settings.useTimer;
-  byId("timer-seconds").value = String(game.settings.seconds);
-  byId("timer-seconds").disabled = !game.settings.useTimer;
   const registering = registrationOpen();
   const opening = game.phase === "opening";
   document.body.dataset.scene = opening ? "opening" : registering ? "registration" : "game";
+  byId("arena").classList.toggle("prize-stage", game.phase === "wheel");
   byId("opening").hidden = !opening;
   byId("setup").hidden = !registering;
   byId("arena").hidden = opening || registering;
@@ -1330,7 +1364,7 @@ byId("choice").addEventListener("click", event => {
   game.answerState = "open";
   game.timedOut = false;
   game.revealAt = game.passAt = null;
-  game.deadline = game.settings.useTimer ? Date.now() + 1000 * game.settings.seconds : null;
+  game.deadline = Date.now() + 1000 * SECONDS_BY_LEVEL[points];
   trilha.activate();
   game.phase = "question";
   commit();
@@ -1441,7 +1475,10 @@ PRIZES.forEach((prize, i) => {
   radius.className = "wheel-label";
   radius.style.setProperty("--angle", (i*60 - 60) + "deg");
   const label = document.createElement("b");
-  label.textContent = prize;
+  label.textContent = i === 5 ? "↻" : String(i+1);
+  const unit = document.createElement("small");
+  unit.textContent = i === 5 ? "outro giro" : i === 0 ? "bala" : "balas";
+  label.append(unit);
   radius.append(label);
   byId("wheel").append(radius);
 });
@@ -1449,14 +1486,13 @@ PRIZES.forEach((prize, i) => {
 byId("spin").addEventListener("click", async () => {
   if (game.phase !== "wheel" || wheelMotion) return;
   if (game.prize !== null && game.prize !== 5) {
-    byId("restart").showModal();
     return;
   }
   const from = stopAngle(game.prize);
   game.prize = randomInt(0, PRIZES.length-1);
   save(); // Recarregar durante a animação revela o mesmo prêmio.
   const target = stopAngle(game.prize);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { renderWheel(); return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { renderWheel(); if (byId("spin").hidden) byId("rematch").focus(); return; }
   byId("spin").disabled = true;
   text("result", "Girando…");
   const degrees = from + 1440 + ((target - from + 360) % 360);
@@ -1468,7 +1504,7 @@ byId("spin").addEventListener("click", async () => {
     await wheelMotion.finished;
     wheelMotion = null;
     renderWheel();
-    if (!document.querySelector("dialog[open]")) focusVisibleControl(byId("spin"));
+    if (!document.querySelector("dialog[open]")) focusVisibleControl(byId("spin").hidden ? byId("rematch") : byId("spin"));
   } catch { /* Uma nova partida interrompe a animação anterior. */ }
 });
 
@@ -1506,22 +1542,24 @@ byId("sound").onclick = () => {
   byId("sound").setAttribute("aria-pressed",String(!game.settings.muted));
   save();
 };
-byId("timer-enabled").onchange = event => {
-  game.settings.useTimer = event.target.checked;
-  byId("timer-seconds").disabled = !event.target.checked;
-  save();
-};
-byId("timer-seconds").onchange = event => {
-  game.settings.seconds = Number(event.target.value);
-  save();
-};
-byId("restart-confirm").onclick = () => {
+function endMatch(replay) {
   if (wheelMotion) { wheelMotion.cancel(); wheelMotion = null; }
-  byId("restart").close();
+  const names = game.names.slice();
   game = freshGame(game.settings);
+  if (replay) {
+    game.names = names;
+    game.entered = true;
+    game.phase = "choice";
+  }
   byId("confetti").replaceChildren();
   commit();
+}
+byId("restart-confirm").onclick = () => {
+  byId("restart").close();
+  endMatch(false);
 };
+byId("rematch").onclick = () => endMatch(true);
+byId("leave").onclick = () => endMatch(false);
 
 const fullscreenButton = byId("fullscreen");
 if (document.fullscreenEnabled) fullscreenButton.hidden = false;
