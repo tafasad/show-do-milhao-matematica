@@ -487,6 +487,14 @@ body[data-scene="opening"] #game-options {top:calc(100% + 8px);bottom:auto;}
   #finale .wheel-message {margin:9px 0 14px;}
   .final-actions {justify-content:center;margin-top:6px;}
 }
+#finale .wheel {background:conic-gradient(#12614f 0deg var(--win-arc),#962f3a var(--win-arc) 360deg);}
+#finale .wheel-label b {font-size:clamp(16px,2.2vw,32px);color:#fff6d8;text-shadow:0 1px #182c30;}
+.wheel-config {display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:16px;}
+.wheel-config button {background:transparent;border:0;color:#ffdb87;text-decoration:underline;padding:8px;}
+#chance-form label {display:block;margin-top:20px;}
+#chance-form output {float:right;font-weight:700;color:#ffdb87;}
+#chance {width:100%;min-height:40px;accent-color:#f4bf58;}
+@media(max-width:700px){.wheel-config{justify-content:center;}}
 
 /* Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
@@ -691,9 +699,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <p class="final-score" id="final-score"></p>
             <h2 id="winner" tabindex="-1"></h2>
             <p class="wheel-message" id="result" role="status"></p>
-            <button type="button" class="gold-button" id="spin">Girar pela recompensa</button>
+            <div class="wheel-config"><span id="odds"></span><button type="button" data-open="config">Configurar</button></div>
+            <button type="button" class="gold-button" id="spin">Girar a roleta</button>
             <div class="final-actions">
-              <button type="button" id="rematch">Jogar novamente</button>
               <button type="button" id="leave">Ir embora</button>
             </div>
           </div>
@@ -709,6 +717,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </button>
     <nav id="game-options" aria-label="Opções da partida" hidden>
       <button type="button" data-open="rules">Como jogar</button>
+      <button type="button" data-open="config">Configurar roleta</button>
       <button type="button" id="test-wheel">Ganhar e testar a roleta</button>
       <button type="button" id="sound" aria-label="Som do jogo" aria-pressed="true">Som ligado</button>
       <button type="button" id="fullscreen" hidden>Tela cheia</button>
@@ -717,6 +726,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </nav>
   </div>
 
+  <dialog id="config" aria-labelledby="config-title">
+    <form id="chance-form">
+      <div class="dialog-heading"><h2 id="config-title">Configurar roleta</h2><button type="button" class="close" data-close aria-label="Fechar configuração">×</button></div>
+      <p>Escolha a chance de ganhar no próximo giro.</p>
+      <label for="chance">Ganhar <output id="win-percent" for="chance"></output></label>
+      <input type="range" id="chance" min="0" max="100" step="1">
+      <p>Ir embora <output id="leave-percent" for="chance"></output></p>
+      <button type="submit" class="gold-button">Salvar</button>
+    </form>
+  </dialog>
   <dialog id="rules" aria-labelledby="rules-heading">
     <div class="dialog-heading"><h2 id="rules-heading">Como jogar</h2><button class="close" type="button" data-close aria-label="Fechar regras">×</button></div>
     <p>Na sua vez, escolha o valor da pergunta e marque uma alternativa. No Bruno, as opções vão de A a H. Nos demais níveis, vão de A a D. Use <strong>Voltar</strong> para mudar a resposta ou <strong>Sim, final!</strong> para confirmar.</p>
@@ -727,7 +746,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <tr><th scope="row">Bruno · Enigma do Milênio</th><td>+1.000</td><td>−500</td></tr>
     </tbody></table>
     <p>No erro, a resposta certa aparece por 2 segundos e a vez passa à outra equipe. O placar pode ficar negativo.</p>
-    <p>A primeira equipe com <strong>100 pontos ou mais</strong> gira a roleta para ganhar <strong>1 a 5 balas</strong> ou outro giro.</p>
+    <p>A primeira equipe com <strong>100 pontos ou mais</strong> gira a roleta para ganhar <strong>1 a 5 balas</strong> ou sair sem prêmio.</p>
     <p>O relógio começa quando a pergunta aparece. Confirme em até 10 segundos no fácil, 15 no médio, 20 no difícil e 1 minuto no Bruno. Se o tempo acabar, a equipe perde metade do valor.</p>
     <button class="gold-button" data-close type="button">Entendi</button>
   </dialog>
@@ -1045,7 +1064,10 @@ const SECONDS_BY_LEVEL = {10:10, 20:15, 50:20, 1000:60};
 const WINNING_SCORE = 100;
 const STORAGE_KEY = "show-do-milhao.turma.v1";
 const PHASES = ["opening", "first", "second", "choice", "question", "wheel"];
-const PRIZES = ["1 bala", "2 balas", "3 balas", "4 balas", "5 balas", "Gire de novo"];
+const NO_PRIZE = 5;
+function validChance(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
+}
 const byId = id => document.getElementById(id);
 
 
@@ -1054,7 +1076,7 @@ function freshGame(settings = {}) {
     phase: "opening", entered: false, names: ["", ""], scores: [0, 0], team: 0, round: 1,
     question: null, picked: null, usedQuestions: [], lastSlot: -1, exhausted: [], prize: null,
     answerState: "open", deadline: null, revealAt: null, passAt: null, timedOut: false,
-    settings: { muted: Boolean(settings.muted) }
+    settings: { muted: Boolean(settings.muted), winChance:validChance(settings.winChance) ? settings.winChance : 50 }
   };
 }
 
@@ -1067,7 +1089,7 @@ function readGame() {
     if (!Array.isArray(saved.scores) || saved.scores.length !== 2 ||
         !saved.scores.every(Number.isSafeInteger) || ![0, 1].includes(saved.team)) return freshGame();
     if (!Number.isSafeInteger(saved.round) || saved.round < 1) return freshGame();
-    if (saved.prize !== null && (!Number.isInteger(saved.prize) || !PRIZES[saved.prize])) return freshGame();
+    if (saved.prize !== null && (!Number.isInteger(saved.prize) || saved.prize < 0 || saved.prize > NO_PRIZE)) return freshGame();
     if (saved.phase === "question") {
       const q = saved.question;
       if (!q || ![10,20,50,80,800,1000].includes(q.points) || typeof q.expression !== "string" ||
@@ -1082,7 +1104,11 @@ function readGame() {
     saved.exhausted ??= [];
     saved.lastSlot ??= saved.question ? saved.question.options.indexOf(saved.question.answer) : -1;
     if (saved.question?.math && !validQuestion(saved.question)) return freshGame();
-    saved.settings = {muted:Boolean(saved.settings?.muted)};
+    saved.settings = {muted:Boolean(saved.settings?.muted), winChance:validChance(saved.settings?.winChance) ? saved.settings.winChance : 50};
+    if (!validChance(saved.drawChance)) {
+      if (saved.prize === NO_PRIZE) saved.prize = null; // Giro extra de uma partida antiga.
+      saved.drawChance = saved.settings.winChance;
+    }
     saved.answerState ??= saved.picked === null ? "open" : "revealed";
     saved.deadline ??= null;
     saved.revealAt ??= null;
@@ -1235,30 +1261,35 @@ function animatePoints(total, delta, team) {
   byId("team"+team).animate([{filter:"brightness(1.45)"},{filter:"brightness(1)"}],{duration:420});
 }
 
-function stopAngle(index) {
-  if (index === null) return 0;
-  return (360 - (index * 60 + 30)) % 360;
+function stopAngle(prize) {
+  if (prize === null) return 0;
+  const midpoint = game.drawChance * 1.8 + (prize === NO_PRIZE ? 180 : 0);
+  return (360 - midpoint) % 360;
 }
 
 function renderWheel() {
-  const finished = game.prize !== null && game.prize !== 5;
+  const finished = game.prize !== null;
+  const chance = finished ? game.drawChance : game.settings.winChance;
+  const wheel = byId("wheel");
+  wheel.style.setProperty("--win-arc", (chance * 3.6) + "deg");
+  const angle = stopAngle(game.prize);
+  wheel.style.transform = "rotate(" + angle + "deg)";
+  wheel.style.setProperty("--rest-angle", angle + "deg");
+  [...wheel.children].forEach((label, i) => {
+    const percent = i === 0 ? chance : 100 - chance;
+    label.hidden = percent < 15;
+    label.style.setProperty("--angle", (chance * 1.8 + i * 180 - 90) + "deg");
+  });
+  text("odds", "Ganhar " + chance + "% · Ir embora " + (100-chance) + "%");
   byId("finale").classList.toggle("finished", finished);
   text("winner", teamName() + " venceu!");
   text("final-score", "Placar final · " + game.scores[game.team].toLocaleString("pt-BR") + " a " + game.scores[1-game.team].toLocaleString("pt-BR"));
-  byId("wheel").style.transform = "rotate(" + stopAngle(game.prize) + "deg)";
-  byId("wheel").style.setProperty("--rest-angle", stopAngle(game.prize) + "deg");
   byId("spin").hidden = finished;
   byId("spin").disabled = false;
-  if (finished) {
-    text("result", "A equipe ganhou " + PRIZES[game.prize] + "!");
-    
-  } else if (game.prize === 5) {
-    text("result", "Gire de novo! A equipe tem mais uma chance.");
-    text("spin", "Girar novamente");
-  } else {
-    text("result", "A roleta vale de 1 a 5 balas. Vai girar?");
-    text("spin", "Girar pela recompensa");
-  }
+  let message = "Gire para tentar ganhar de 1 a 5 balas.";
+  if (finished) message = game.prize === NO_PRIZE ? "Ir embora! A equipe sai sem balas." :
+    "A equipe ganhou " + (game.prize + 1) + (game.prize === 0 ? " bala!" : " balas!");
+  text("result", message);
 }
 
 function render(moveFocus = false) {
@@ -1472,29 +1503,26 @@ function celebrate() {
   container.replaceChildren(burst);
 }
 
-PRIZES.forEach((prize, i) => {
+["Ganhar", "Ir embora"].forEach(outcome => {
   const radius = document.createElement("span");
   radius.className = "wheel-label";
-  radius.style.setProperty("--angle", (i*60 - 60) + "deg");
   const label = document.createElement("b");
-  label.textContent = i === 5 ? "↻" : String(i+1);
-  const unit = document.createElement("small");
-  unit.textContent = i === 5 ? "outro giro" : i === 0 ? "bala" : "balas";
-  label.append(unit);
+  label.textContent = outcome;
   radius.append(label);
   byId("wheel").append(radius);
 });
 
 byId("spin").addEventListener("click", async () => {
   if (game.phase !== "wheel" || wheelMotion) return;
-  if (game.prize !== null && game.prize !== 5) {
+  if (game.prize !== null) {
     return;
   }
   const from = stopAngle(game.prize);
-  game.prize = randomInt(0, PRIZES.length-1);
+  game.drawChance = game.settings.winChance;
+  game.prize = Math.random() * 100 < game.drawChance ? randomInt(0,4) : NO_PRIZE;
   save(); // Recarregar durante a animação revela o mesmo prêmio.
   const target = stopAngle(game.prize);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { renderWheel(); if (byId("spin").hidden) byId("rematch").focus(); return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { renderWheel(); if (byId("spin").hidden) byId("leave").focus(); return; }
   byId("spin").disabled = true;
   text("result", "Girando…");
   const degrees = from + 1440 + ((target - from + 360) % 360);
@@ -1506,7 +1534,7 @@ byId("spin").addEventListener("click", async () => {
     await wheelMotion.finished;
     wheelMotion = null;
     renderWheel();
-    if (!document.querySelector("dialog[open]")) focusVisibleControl(byId("spin").hidden ? byId("rematch") : byId("spin"));
+    if (!document.querySelector("dialog[open]")) focusVisibleControl(byId("spin").hidden ? byId("leave") : byId("spin"));
   } catch { /* Uma nova partida interrompe a animação anterior. */ }
 });
 
@@ -1542,10 +1570,24 @@ document.addEventListener("keydown", event => {
 });
 document.querySelectorAll("[data-open]").forEach(button => {
   button.onclick = () => {
-    setMenu(false, true);
+    if (!options.hidden) setMenu(false, true);
+    if (button.dataset.open === "config") displayChance(game.settings.winChance);
     byId(button.dataset.open).showModal();
   };
 });
+function displayChance(value) {
+  byId("chance").value = String(value);
+  text("win-percent", value + "%");
+  text("leave-percent", (100 - value) + "%");
+}
+byId("chance").oninput = event => displayChance(Number(event.target.value));
+byId("chance-form").onsubmit = event => {
+  event.preventDefault();
+  game.settings.winChance = Number(byId("chance").value);
+  save();
+  byId("config").close();
+  if (game.phase === "wheel" && !wheelMotion) renderWheel();
+};
 document.querySelectorAll("[data-close]").forEach(button => {
   button.onclick = () => button.closest("dialog").close();
 });
@@ -1557,24 +1599,18 @@ byId("sound").onclick = () => {
   byId("sound").setAttribute("aria-pressed",String(!game.settings.muted));
   save();
 };
-function endMatch(replay) {
+function endMatch() {
   if (wheelMotion) { wheelMotion.cancel(); wheelMotion = null; }
-  const names = game.names.slice();
   game = freshGame(game.settings);
-  if (replay) {
-    game.names = names;
-    game.entered = true;
-    game.phase = "choice";
-  }
   byId("confetti").replaceChildren();
   commit();
 }
 byId("restart-confirm").onclick = () => {
   byId("restart").close();
-  endMatch(false);
+  endMatch();
 };
-byId("rematch").onclick = () => endMatch(true);
-byId("leave").onclick = () => endMatch(false);
+
+byId("leave").onclick = () => endMatch();
 
 const fullscreenButton = byId("fullscreen");
 if (document.fullscreenEnabled) fullscreenButton.hidden = false;
